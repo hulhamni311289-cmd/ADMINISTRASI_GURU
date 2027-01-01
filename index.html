@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI Asisten Guru SMK — Pembelajaran Mendalam 8-3-3-4</title>
+  <!-- PWA Manifest Data URI -->
+  <link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;AI Asisten Guru SMK&quot;,&quot;short_name&quot;:&quot;AI Guru SMK&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%23F3F1FC&quot;,&quot;theme_color&quot;:&quot;%236B66E8&quot;}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#F3F1FC',
+              100: '#ECEAF8',
+              200: '#DAD5F7',
+              500: '#6D6AE8',
+              600: '#6B66E8',
+              700: '#5550D6',
+              900: '#1E1B4B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #F3F1FC;
+      color: #1E1B4B;
+      margin: 0;
+      padding: 0;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #ECEAF8;
+      box-shadow: 0 10px 30px rgba(109, 106, 232, 0.08);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #6B66E8 0%, #8C88F5 100%);
+    }
+    .nav-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6B7280;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover { background: #F3F1FC; color: #1E1B4B; }
+    .nav-btn.active {
+      background: #F3F1FC;
+      color: #6D6AE8;
+      font-weight: 700;
+    }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      top: 8px;
+      bottom: 8px;
+      width: 4px;
+      border-radius: 0 99px 99px 0;
+      background: #6D6AE8;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #DAD5F7; border-radius: 999px; }
+
+    /* Editor Paper Styles */
+    .paper-stage {
+      background: #E5E7EB;
+      padding: 20px 12px;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      min-height: 600px;
+      border-radius: 16px;
+    }
+    .paper-sheet {
+      background: #FFFFFF;
+      color: #111827;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      font-family: 'Times New Roman', Georgia, serif;
+      font-size: 11.5pt;
+      line-height: 1.55;
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+    .paper-sheet.size-a4.orient-portrait { width: 210mm; min-height: 297mm; }
+    .paper-sheet.size-a4.orient-landscape { width: 297mm; min-height: 210mm; }
+    .paper-sheet.size-f4.orient-portrait { width: 215mm; min-height: 330mm; }
+    .paper-sheet.size-f4.orient-landscape { width: 330mm; min-height: 215mm; }
+
+    .editor-content:focus { outline: none; }
+    .editor-content h1 { font-size: 16pt; font-weight: 700; margin: 12px 0 8px; text-align: center; color: #0F172A; }
+    .editor-content h2 { font-size: 13pt; font-weight: 700; margin: 12px 0 6px; color: #1E1B4B; border-bottom: 1px solid #CBD5E1; padding-bottom: 2px; }
+    .editor-content h3 { font-size: 11.5pt; font-weight: 700; margin: 8px 0 4px; color: #1E293B; }
+    .editor-content p { margin: 0 0 8px; text-align: justify; }
+    .editor-content ul { list-style-type: disc; padding-left: 22px; margin: 4px 0 10px; }
+    .editor-content ol { list-style-type: decimal; padding-left: 22px; margin: 4px 0 10px; }
+    .editor-content table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 10.5pt; }
+    .editor-content th, .editor-content td { border: 1px solid #334155; padding: 6px 8px; vertical-align: top; }
+    .editor-content th { background: #F3F1FC; font-weight: 700; color: #1E1B4B; }
+
+    .kop-sekolah {
+      border-bottom: 3px double #0F172A;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .kop-logo { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
+    .kop-text { flex: 1; text-align: center; }
+
+    .signature-block {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      page-break-inside: avoid;
+    }
+    .signature-space { height: 60px; }
+
+    /* Mobile Bottom Navigation */
+    #mobile-bottom-nav { display: none; }
+    @media (max-width: 1023px) {
+      #desktop-sidebar { display: none !important; }
+      #mobile-bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(14px);
+        border: 1px solid #ECEAF8;
+        border-radius: 22px;
+        box-shadow: 0 12px 32px rgba(30, 27, 75, 0.14);
+        padding: 6px 8px;
+        justify-content: space-around;
+      }
+      #main-scroll { padding-bottom: 92px !important; }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #app-root { position: static !important; background: #FFF !important; overflow: visible !important; }
+      #desktop-sidebar, #top-header, #mobile-bottom-nav, .no-print, #toast-box, #modal-overlay { display: none !important; }
+      #paper-sheet, #paper-sheet * { visibility: visible; }
+      #paper-sheet { position: absolute; left: 0; top: 0; width: 100% !important; box-shadow: none !important; margin: 0 !important; }
+    }
+
+    /* Sembunyikan total wadah sidebar & elemen bawaan tema Blogger */
+    aside:not(#desktop-sidebar), .sidebar-container, .sidebar, .sidebar-wrapper,
+    #sidebar, .centered-top-container, .bg-photo-overlay,
+    .collapsed-menu, .hamburger-menu, .widget.Profile {
+      display: none !important;
+      visibility: hidden !important;
+      width: 0 !important;
+      height: 0 !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      z-index: -1 !important;
+    }
+
+    /* Paksa aplikasi berada di lapisan paling atas & menutupi 100% layar */
+    #app-root {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 2147483647 !important;
+      background: #F3F1FC;
+      overflow: hidden;
+      display: flex;
+      margin: 0 !important;
+    }
+  </style>
+</head>
+<body>
+
+<div id="app-root">
+  <!-- ===================== LOGIN SCREEN ===================== -->
+  <div id="login-screen" class="w-full h-full flex items-center justify-center p-4 overflow-y-auto" style="background: radial-gradient(circle at top right, #E0DDFC 0%, #F3F1FC 45%, #FFFFFF 100%);">
+    <div class="glass-card w-full max-w-md rounded-3xl p-6 sm:p-8 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl hero-gradient text-white flex items-center justify-center shadow-lg">
+          <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold text-brand-900">AI Asisten Guru SMK</h1>
+          <p class="text-xs text-slate-500">Administrasi Pembelajaran Mendalam 8-3-3-4</p>
+        </div>
+      </div>
+
+      <!-- Mode Preview Banner -->
+      <div id="login-preview-banner" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+        <div class="font-bold flex items-center gap-1.5">
+          <i data-lucide="flask-conical" class="w-4 h-4 text-amber-600"></i> Mode Preview Aktif (Simulasi Lokal)
+        </div>
+        <p class="text-[11px] leading-relaxed">Aplikasi berjalan dengan data dummy minimalis di memori browser. Ubah <code>IS_PREVIEW = false</code> untuk menghubungkan 100% ke Supabase.</p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="quickLogin('admin')" class="py-1.5 px-2.5 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 transition">Masuk Admin Demo</button>
+          <button type="button" onclick="quickLogin('guru')" class="py-1.5 px-2.5 rounded-xl bg-white border border-brand-200 text-brand-600 font-semibold hover:bg-brand-50 transition">Masuk Guru Demo</button>
+        </div>
+      </div>
+
+      <!-- Tab Switch Role -->
+      <div class="grid grid-cols-2 p-1 rounded-2xl bg-brand-50 border border-brand-100 text-xs font-semibold">
+        <button type="button" id="tab-login-guru" onclick="setLoginMode('guru')" class="py-2 rounded-xl bg-white text-brand-600 shadow-sm transition">Login Guru SMK</button>
+        <button type="button" id="tab-login-admin" onclick="setLoginMode('admin')" class="py-2 rounded-xl text-slate-500 transition">Login Admin</button>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3.5 text-sm">
+        <div>
+          <label id="login-id-label" class="block text-xs font-semibold text-slate-700 mb-1">Username / NIP Guru</label>
+          <input id="login-identifier" type="text" required placeholder="Contoh: budi.smk" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-100 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input id="login-password" type="password" required placeholder="Masukkan password" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-100 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div id="login-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl"></div>
+        <button type="submit" id="login-submit-btn" class="w-full py-2.5 rounded-xl hero-gradient text-white font-bold shadow-md hover:opacity-95 transition">Masuk ke Aplikasi</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN APP SHELL ===================== -->
+  <div id="app-shell" class="hidden w-full h-full flex overflow-hidden">
+    <!-- Desktop Fixed Sidebar -->
+    <aside id="desktop-sidebar" class="w-60 bg-white border-r border-brand-100 flex flex-col justify-between p-4 flex-shrink-0 no-print">
+      <div class="space-y-5 overflow-y-auto pr-1">
+        <div class="flex items-center gap-2.5 px-1">
+          <div class="w-9 h-9 rounded-xl hero-gradient text-white flex items-center justify-center flex-shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm text-brand-900 truncate">AI Guru SMK</div>
+            <div class="text-[10px] text-slate-400 truncate">Deep Learning 8-3-3-4</div>
+          </div>
+        </div>
+
+        <nav class="space-y-1">
+          <button data-nav="dashboard" onclick="switchView('dashboard')" class="nav-btn active"><i data-lucide="home" class="w-4 h-4"></i><span>Dashboard</span></button>
+          <button data-nav="generator" onclick="switchView('generator')" class="nav-btn"><i data-lucide="wand-2" class="w-4 h-4"></i><span>Generator AI</span></button>
+          <button data-nav="editor" onclick="switchView('editor')" class="nav-btn"><i data-lucide="file-edit" class="w-4 h-4"></i><span>Editor &amp; Cetak</span></button>
+          <button data-nav="assistant" onclick="switchView('assistant')" class="nav-btn"><i data-lucide="message-square" class="w-4 h-4"></i><span>Asisten AI</span></button>
+          <button data-nav="references" onclick="switchView('references')" class="nav-btn"><i data-lucide="book-open" class="w-4 h-4"></i><span>Referensi CP</span></button>
+          <button data-nav="documents" onclick="switchView('documents')" class="nav-btn"><i data-lucide="folder-open" class="w-4 h-4"></i><span>Dokumen Saya</span></button>
+          <button data-nav="history" onclick="switchView('history')" class="nav-btn"><i data-lucide="history" class="w-4 h-4"></i><span>Riwayat AI</span></button>
+          <button id="nav-admin-users" data-nav="users" onclick="switchView('users')" class="nav-btn hidden"><i data-lucide="users" class="w-4 h-4"></i><span>Manajemen Guru</span></button>
+          <button data-nav="profile" onclick="switchView('profile')" class="nav-btn"><i data-lucide="user-cog" class="w-4 h-4"></i><span>Profil Sekolah</span></button>
+          <button data-nav="settings" onclick="switchView('settings')" class="nav-btn"><i data-lucide="settings" class="w-4 h-4"></i><span>Pengaturan AI</span></button>
+        </nav>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-brand-50 border border-brand-100 space-y-2.5 mt-3">
+        <div class="text-xs font-bold text-brand-900 leading-snug">Siap buat perangkat ajar 8-3-3-4 hari ini?</div>
+        <button onclick="switchView('generator')" class="w-full py-2 rounded-xl hero-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 transition">Generate Baru →</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <!-- Top Header -->
+      <header id="top-header" class="h-16 px-4 lg:px-6 bg-white/80 backdrop-blur-md border-b border-brand-100 flex items-center justify-between gap-3 flex-shrink-0 no-print">
+        <button id="btn-header-back" onclick="goBackMenu()" class="hidden px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-600 text-xs font-bold inline-flex items-center gap-1.5 flex-shrink-0 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Kembali</span>
+        </button>
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="global-search" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari dokumen, RPM, Modul Ajar, UKK..." class="w-full pl-9 pr-4 py-2 rounded-full bg-brand-50 border border-brand-100 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="header-preview-badge" class="hidden px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">PREVIEW</span>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500 text-white text-[11px] font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> AI Ready
+          </span>
+          <button onclick="switchView('settings')" class="p-2 rounded-full hover:bg-brand-50 text-slate-600" title="Pengaturan AI"><i data-lucide="key-round" class="w-4 h-4"></i></button>
+          <div class="flex items-center gap-2 pl-1">
+            <div class="w-8 h-8 rounded-full hero-gradient text-white text-xs font-bold flex items-center justify-center" id="header-avatar">G</div>
+            <div class="hidden md:block leading-tight">
+              <div id="header-user-name" class="text-xs font-bold text-brand-900">Guru</div>
+              <div id="header-user-role" class="text-[10px] text-slate-400 capitalize">User</div>
+            </div>
+            <button onclick="handleLogout()" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500" title="Keluar"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Workspace -->
+      <main id="main-scroll" class="flex-1 overflow-y-auto p-4 lg:p-6">
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section max-w-7xl mx-auto">
+          <div class="grid grid-cols-1 xl:grid-cols-4 gap-5">
+            <div class="xl:col-span-3 space-y-5">
+              <div class="hero-gradient rounded-3xl p-6 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Kurikulum Merdeka &bull; Pembelajaran Mendalam 8-3-3-4
+                  </div>
+                  <h2 id="dash-greeting" class="text-xl sm:text-2xl font-extrabold">Halo, Guru SMK!</h2>
+                  <p class="text-xs sm:text-sm text-indigo-100 max-w-xl">Susun RPM 19 komponen, Modul Ajar, UKK, LKPD/Job Sheet, PKL, dan Teaching Factory lebih cepat dengan Gemini AI &amp; penyimpanan cloud Supabase.</p>
+                </div>
+                <button onclick="switchView('generator')" class="px-4 py-2.5 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/30 backdrop-blur-sm text-white text-xs sm:text-sm font-bold flex-shrink-0 transition">
+                  Mulai Generate AI →
+                </button>
+              </div>
+
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-extrabold text-brand-900">Kategori Populer SMK</h3>
+                  <button onclick="switchView('generator')" class="text-[11px] font-bold text-brand-600 uppercase tracking-wide hover:underline">Lihat Semua</button>
+                </div>
+                <div id="dash-popular-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3.5"></div>
+              </div>
+
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-extrabold text-brand-900">Dokumen Terbaru</h3>
+                  <button onclick="switchView('documents')" class="text-[11px] font-bold text-brand-600 uppercase tracking-wide hover:underline">Kelola</button>
+                </div>
+                <div id="dash-recent-docs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+              </div>
+            </div>
+
+            <div class="space-y-5">
+              <div class="glass-card rounded-3xl p-4 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h4 class="text-sm font-extrabold text-brand-900">Capaian Administrasi</h4>
+                    <p class="text-[11px] text-slate-400">Ringkasan data aktif</p>
+                  </div>
+                  <div class="w-8 h-8 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center"><i data-lucide="award" class="w-4 h-4"></i></div>
+                </div>
+                <div class="space-y-3 text-xs">
+                  <div>
+                    <div class="flex justify-between font-semibold mb-1"><span>Dokumen Tersimpan</span><span id="stat-docs">0</span></div>
+                    <div class="w-full h-2 rounded-full bg-brand-100 overflow-hidden"><div id="bar-docs" class="h-full hero-gradient rounded-full" style="width:20%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-semibold mb-1"><span>Referensi CP</span><span id="stat-refs">0</span></div>
+                    <div class="w-full h-2 rounded-full bg-brand-100 overflow-hidden"><div id="bar-refs" class="h-full bg-emerald-400 rounded-full" style="width:35%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-semibold mb-1"><span>Riwayat Generasi AI</span><span id="stat-hist">0</span></div>
+                    <div class="w-full h-2 rounded-full bg-brand-100 overflow-hidden"><div id="bar-hist" class="h-full bg-amber-400 rounded-full" style="width:15%"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card rounded-3xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-extrabold text-brand-900">Generator Favorit</h4>
+                  <button onclick="switchView('generator')" class="text-[10px] font-bold text-brand-600 uppercase">Semua</button>
+                </div>
+                <div id="dash-quick-list" class="space-y-2.5"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: GENERATOR AI -->
+        <section id="view-generator" class="view-section hidden max-w-6xl mx-auto space-y-4">
+          <div id="gen-catalog-panel" class="space-y-4">
+            <div class="glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div id="gen-cat-tabs" class="flex flex-wrap gap-1.5"></div>
+              <input id="gen-search" type="text" oninput="renderGeneratorCatalog()" placeholder="Filter jenis dokumen..." class="px-3 py-1.5 rounded-xl border border-brand-100 bg-white text-xs w-full sm:w-56" />
+            </div>
+            <div id="gen-doc-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </div>
+
+          <div id="gen-workspace-panel" class="hidden space-y-4">
+            <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <button onclick="closeGeneratorWorkspace()" class="p-2 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+                <div>
+                  <div id="gen-selected-cat" class="text-[11px] font-bold uppercase text-brand-600"></div>
+                  <h2 id="gen-selected-title" class="text-base sm:text-lg font-extrabold text-brand-900"></h2>
+                </div>
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
+                <input id="gen-use-search" type="checkbox" class="rounded text-brand-600" />
+                <span>Web Search AI</span>
+              </label>
+            </div>
+
+            <form id="gen-dynamic-form" onsubmit="handleFormSubmit(event)" class="glass-card rounded-3xl p-5 space-y-4">
+              <div id="gen-form-fields" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm"></div>
+              <div id="gen-progress-box" class="hidden p-3.5 rounded-2xl bg-brand-50 border border-brand-200 text-xs font-semibold text-brand-900 flex items-center gap-2.5">
+                <div class="w-4 h-4 border-2 border-brand-300 border-t-brand-600 rounded-full animate-spin"></div>
+                <span id="gen-progress-text">Menyusun dokumen bersama Gemini AI...</span>
+              </div>
+              <div class="flex justify-end gap-2 pt-2 border-t border-brand-100">
+                <button type="submit" id="btn-generate-doc" class="px-5 py-2.5 rounded-xl hero-gradient text-white text-sm font-bold shadow-md inline-flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i> Generate Dokumen
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- VIEW 3: EDITOR & CETAK -->
+        <section id="view-editor" class="view-section hidden max-w-6xl mx-auto space-y-3">
+          <div class="glass-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 no-print">
+            <input id="editor-doc-title" type="text" value="Dokumen Baru" class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-100 font-bold text-sm text-brand-900" />
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="saveCurrentDocument()" class="px-3 py-1.5 rounded-xl hero-gradient text-white font-bold inline-flex items-center gap-1"><i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan</button>
+              <button onclick="runAIEvaluation()" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white font-bold inline-flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Evaluasi AI</button>
+              <button onclick="printDocument()" class="px-3 py-1.5 rounded-xl bg-white border border-brand-200 text-brand-900 font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak</button>
+              <button onclick="exportPDF()" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold">PDF</button>
+              <button onclick="exportDOCX()" class="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 font-semibold">DOCX</button>
+              <button onclick="exportHTML()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold">HTML</button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-2.5 flex flex-wrap items-center gap-3 text-xs no-print">
+            <select id="page-size" onchange="applyPaperSettings()" class="px-2 py-1 rounded-lg border border-brand-100 bg-white">
+              <option value="a4">A4</option>
+              <option value="f4">F4 / Folio</option>
+            </select>
+            <select id="page-orient" onchange="applyPaperSettings()" class="px-2 py-1 rounded-lg border border-brand-100 bg-white">
+              <option value="portrait">Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5"><input id="toggle-kop" type="checkbox" checked onchange="applyPaperSettings()" /> Kop Sekolah</label>
+            <label class="inline-flex items-center gap-1.5"><input id="toggle-ttd" type="checkbox" checked onchange="applyPaperSettings()" /> Tanda Tangan</label>
+          </div>
+
+          <div id="eval-panel" class="hidden glass-card rounded-2xl p-4 border-2 border-violet-200 no-print">
+            <div class="flex justify-between items-center mb-2">
+              <h4 class="font-bold text-sm text-brand-900">Hasil Evaluasi Mutu AI (10 Kriteria 8-3-3-4)</h4>
+              <button onclick="document.getElementById('eval-panel').classList.add('hidden')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="eval-content" class="text-xs space-y-2"></div>
+          </div>
+
+          <div class="paper-stage">
+            <div id="paper-sheet" class="paper-sheet size-a4 orient-portrait" style="padding:20mm;">
+              <div id="paper-kop" class="kop-sekolah" contenteditable="true"></div>
+              <div id="editor-body" class="editor-content min-h-[400px]" contenteditable="true">
+                <h1>DOKUMEN ADMINISTRASI SMK</h1>
+                <p>Pilih jenis dokumen di menu <strong>Generator AI</strong> atau langsung ketik di sini.</p>
+              </div>
+              <div id="paper-ttd" class="signature-block" contenteditable="true"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: ASISTEN AI -->
+        <section id="view-assistant" class="view-section hidden max-w-4xl mx-auto h-[calc(100vh-130px)] flex flex-col glass-card rounded-3xl overflow-hidden">
+          <div class="p-4 border-b border-brand-100 flex items-center justify-between bg-white/60">
+            <div>
+              <h3 class="font-extrabold text-sm text-brand-900">Asisten Konsultasi Kurikulum SMK</h3>
+              <p class="text-[11px] text-slate-500">Tanya soal Pembelajaran Mendalam 8-3-3-4, CP, UKK, PKL, atau Teaching Factory.</p>
+            </div>
+            <button onclick="clearChatHistory()" class="px-2.5 py-1 rounded-xl border border-brand-100 text-xs text-slate-600">Reset</button>
+          </div>
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm"></div>
+          <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-brand-100 bg-white flex gap-2">
+            <input id="chat-input" type="text" placeholder="Ketik pertanyaan Anda..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-brand-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <button type="submit" id="chat-send-btn" class="px-4 py-2.5 rounded-xl hero-gradient text-white text-sm font-bold">Kirim</button>
+          </form>
+        </section>
+
+        <!-- VIEW 5: REFERENSI CP -->
+        <section id="view-references" class="view-section hidden max-w-6xl mx-auto space-y-4">
+          <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-sm text-brand-900">Pusat Referensi CP Resmi &amp; Regulasi</h3>
+              <p class="text-xs text-slate-500">Mendukung unggah file PDF (dibaca langsung via PDF.js) atau tempel teks CP resmi.</p>
+            </div>
+            <button onclick="openUploadRefModal()" class="px-4 py-2 rounded-xl hero-gradient text-white text-xs font-bold">+ Tambah Referensi</button>
+          </div>
+          <div id="ref-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- VIEW 6: DOKUMEN SAYA -->
+        <section id="view-documents" class="view-section hidden max-w-6xl mx-auto space-y-4">
+          <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm text-brand-900">Arsip Dokumen Saya</h3>
+            <button onclick="createBlankDocument()" class="px-4 py-2 rounded-xl hero-gradient text-white text-xs font-bold">+ Dokumen Kosong</button>
+          </div>
+          <div id="documents-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- VIEW 7: RIWAYAT AI -->
+        <section id="view-history" class="view-section hidden max-w-5xl mx-auto space-y-4">
+          <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-brand-900">Riwayat Generasi AI</h3>
+            <button onclick="confirmClearHistory()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold">Bersihkan</button>
+          </div>
+          <div id="history-list" class="glass-card rounded-2xl divide-y divide-brand-100"></div>
+        </section>
+
+        <!-- VIEW 8: MANAJEMEN GURU (ADMIN) -->
+        <section id="view-users" class="view-section hidden max-w-5xl mx-auto space-y-4">
+          <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-sm text-brand-900">Manajemen Akun Guru SMK</h3>
+              <p class="text-xs text-slate-500">Akun ini digunakan untuk Login Guru (Hybrid Login via tabel <code>users</code> Supabase).</p>
+            </div>
+            <button onclick="openTeacherModal()" class="px-4 py-2 rounded-xl hero-gradient text-white text-xs font-bold">+ Tambah Guru</button>
+          </div>
+          <div id="users-list" class="glass-card rounded-2xl overflow-x-auto"></div>
+        </section>
+
+        <!-- VIEW 9: PROFIL SEKOLAH -->
+        <section id="view-profile" class="view-section hidden max-w-4xl mx-auto">
+          <form id="profile-form" onsubmit="saveTeacherProfile(event)" class="glass-card rounded-3xl p-6 space-y-4 text-sm">
+            <div class="flex justify-between items-center border-b border-brand-100 pb-3">
+              <h3 class="font-extrabold text-base text-brand-900">Profil Guru &amp; Identitas SMK</h3>
+              <button type="submit" class="px-4 py-2 rounded-xl hero-gradient text-white text-xs font-bold">Simpan Profil</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <input name="nama_guru" placeholder="Nama Guru & Gelar" class="px-3 py-2 rounded-xl border border-brand-100" />
+              <input name="nip_guru" placeholder="NIP / NUPTK" class="px-3 py-2 rounded-xl border border-brand-100" />
+              <input name="nama_sekolah" placeholder="Nama SMK" class="px-3 py-2 rounded-xl border border-brand-100" />
+              <input name="npsn" placeholder="NPSN" class="px-3 py-2 rounded-xl border border-brand-100" />
+              <input name="alamat_sekolah" placeholder="Alamat Lengkap Sekolah" class="sm:col-span-2 px-3 py-2 rounded-xl border border-brand-100" />
+              <input name="kab_kota" placeholder="Kabupaten / Kota" class="px-3 py-2 rounded-xl border border-brand-100" />
+              <input name="provinsi" placeholder="Provinsi" class="px-3 py-2 rounded-xl border border-brand-100" />
+              <input name="nama_kepsek" placeholder="Nama Kepala Sekolah & Gelar" class="px-3 py-2 rounded-xl border border-brand-100" />
+              <input name="nip_kepsek" placeholder="NIP Kepala Sekolah" class="px-3 py-2 rounded-xl border border-brand-100" />
+              <input name="tahun_pelajaran" placeholder="Tahun Pelajaran (mis. 2026/2027)" class="px-3 py-2 rounded-xl border border-brand-100" />
+              <input name="mapel_diampu" placeholder="Mata Pelajaran / Konsentrasi Keahlian" class="px-3 py-2 rounded-xl border border-brand-100" />
+              <input name="kelas_fase" placeholder="Kelas / Fase (mis. X / Fase E)" class="px-3 py-2 rounded-xl border border-brand-100" />
+              <div>
+                <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs" />
+                <div id="logo-preview" class="mt-2"></div>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- VIEW 10: PENGATURAN AI -->
+        <section id="view-settings" class="view-section hidden max-w-4xl mx-auto space-y-4">
+          <div class="glass-card rounded-3xl p-6 space-y-4">
+            <h3 class="font-extrabold text-base text-brand-900">Konfigurasi Gemini API Key (Client-Side)</h3>
+            <p class="text-xs text-slate-500">API Key disimpan lokal di perangkat Anda untuk menjaga keamanan. Dapatkan gratis di <a href="https://aistudio.google.com/apikey" target="_blank" class="text-brand-600 underline font-semibold">Google AI Studio</a>.</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="settings-api-key" type="password" placeholder="AIzaSy..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-brand-100 font-mono text-sm" />
+              <button onclick="saveApiKeyFromSettings()" class="px-4 py-2.5 rounded-xl hero-gradient text-white text-xs font-bold">Simpan Key</button>
+              <button onclick="testGeminiConnection()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-xs font-bold">Tes Koneksi</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Model Gemini Aktif</label>
+                <select id="settings-model" onchange="saveModelSetting()" class="w-full px-3 py-2 rounded-xl border border-brand-100 bg-white">
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Terbaru &amp; Disarankan)</option>
+                  <option value="gemini-3.5-flash">gemini-3.5-flash (Cepat &amp; Seimbang)</option>
+                  <option value="gemini-3.5-pro">gemini-3.5-pro (Analisis Mendalam)</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button onclick="deleteApiKey()" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-600 font-semibold">Hapus API Key</button>
+              </div>
+            </div>
+            <div id="api-test-status" class="text-xs font-semibold"></div>
+          </div>
+          <div class="glass-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-sm text-brand-900">Backup JSON</h4>
+              <p class="text-xs text-slate-500">Unduh salinan dokumen &amp; profil Anda.</p>
+            </div>
+            <button onclick="exportBackupJSON()" class="px-4 py-2 rounded-xl hero-gradient text-white text-xs font-bold">Export Backup JSON</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Floating Bottom Navigation -->
+    <nav id="mobile-bottom-nav" class="no-print">
+      <button onclick="switchView('dashboard')" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-brand-600"><i data-lucide="home" class="w-5 h-5"></i><span>Home</span></button>
+      <button onclick="switchView('generator')" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-500"><i data-lucide="wand-2" class="w-5 h-5"></i><span>AI Gen</span></button>
+      <button onclick="switchView('editor')" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-500"><i data-lucide="file-edit" class="w-5 h-5"></i><span>Editor</span></button>
+      <button onclick="switchView('documents')" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-500"><i data-lucide="folder-open" class="w-5 h-5"></i><span>Arsip</span></button>
+      <button onclick="switchView('settings')" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-500"><i data-lucide="settings" class="w-5 h-5"></i><span>Setting</span></button>
+    </nav>
+  </div>
+</div>
+
+<!-- Modal Overlay -->
+<div id="modal-overlay" class="fixed inset-0 bg-brand-900/50 backdrop-blur-sm z-[1000000] hidden flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="px-5 py-4 border-b border-brand-100 flex justify-between items-center">
+      <h3 id="modal-title" class="font-extrabold text-sm text-brand-900"></h3>
+      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div id="modal-body" class="p-5 overflow-y-auto flex-1 text-sm"></div>
+    <div id="modal-footer" class="px-5 py-3 border-t border-brand-100 bg-brand-50/50 flex justify-end gap-2"></div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-box" class="fixed top-4 right-4 z-[1000001] flex flex-col gap-2 max-w-xs no-print"></div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+  // =========================================================================
+  // KONFIGURASI APLIKASI (UBAH 2 BARIS INI SAAT DEPLOY KE BLOGGER)
+  // =========================================================================
+  const IS_PREVIEW = false; // Ubah menjadi false agar terhubung 100% ke Supabase
+  const SUPABASE_URL = "https://ujzhmfbthceaxfximcnx.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_1dNaRDRN2WpNFcLAIKllWg_x9XYaZZ_";
+
+  const supabase = (!IS_PREVIEW && SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== "ANON_KEY_ANDA")
+    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+  // Register Dynamic Blob Service Worker (PWA 1 File)
+  if ('serviceWorker' in navigator) {
+    try {
+      const swBlob = new Blob([`self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));`], { type: 'text/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    } catch {}
+  }
+
+  // Katalog Dokumen Khusus SMK (Pembelajaran Mendalam 8-3-3-4)
+  const CATEGORIES = [
+    { id: 'perangkat', name: 'Perangkat Ajar', color: 'from-indigo-400 to-purple-400', icon: 'book-open', docs: [
+      { id: 'rpm', name: 'RPM 19 Komponen', desc: 'Rencana Pembelajaran Mendalam terpadu 8-3-3-4.' },
+      { id: 'modul_ajar', name: 'Modul Ajar SMK', desc: 'Modul Ajar Fase E/F siap cetak.' },
+      { id: 'tp_atp', name: 'TP & ATP SMK', desc: 'Tujuan & Alur Tujuan Pembelajaran berbasis CP.' },
+      { id: 'prota_prosem', name: 'Prota & Prosem', desc: 'Program Tahunan dan Semester SMK.' }
+    ]},
+    { id: 'kejuruan', name: 'Khusus SMK & PKL', color: 'from-rose-400 to-orange-300', icon: 'briefcase', docs: [
+      { id: 'modul_pkl', name: 'Modul & Jurnal PKL', desc: 'Panduan & rubrik Praktik Kerja Lapangan.' },
+      { id: 'tefa', name: 'Rencana Teaching Factory', desc: 'Integrasi produksi/jasa ke pembelajaran.' },
+      { id: 'job_sheet', name: 'Job Sheet / LKPD Praktik', desc: 'Lembar kerja praktik bengkel/lab SMK.' },
+      { id: 'ukk', name: 'Kisi-kisi & Soal UKK', desc: 'Persiapan Uji Kompetensi Keahlian.' }
+    ]},
+    { id: 'asesmen', name: 'Asesmen & HOTS', color: 'from-emerald-400 to-teal-400', icon: 'clipboard-check', docs: [
+      { id: 'soal_hots', name: 'Soal HOTS & AKM', desc: 'Soal stimulus kontekstual lengkap kunci.' },
+      { id: 'asesmen_diag', name: 'Asesmen Diagnostik', desc: 'Pemetaan kesiapan awal murid SMK.' },
+      { id: 'rubrik', name: 'Rubrik Penilaian', desc: 'Rubrik analitik kinerja & proyek.' }
+    ]},
+    { id: 'media', name: 'Media & Bahan Ajar', color: 'from-amber-400 to-yellow-300', icon: 'presentation', docs: [
+      { id: 'handout', name: 'Handout / Bahan Ajar', desc: 'Ringkasan materi esensial siap baca.' },
+      { id: 'slide', name: 'Kerangka Presentasi', desc: 'Outline slide per slide & aktivitas murid.' },
+      { id: 'jurnal', name: 'Jurnal Mengajar Guru', desc: 'Rekap kegiatan harian untuk SKP.' }
+    ]}
+  ];
+
+  const AppState = {
+    loginMode: 'guru',
+    currentUser: null,
+    apiKey: localStorage.getItem('smk_ai_gemini_key') || '',
+    model: localStorage.getItem('smk_ai_gemini_model') || 'gemini-3.5-flash-lite',
+    profile: { nama_sekolah: '', jenjang: 'SMK', tahun_pelajaran: '2026/2027' },
+    documents: [],
+    references: [],
+    history: [],
+    users: [],
+    chat: [],
+    activeCat: 'all',
+    selectedDoc: null,
+    activeDocId: null
+  };
+
+  function seedPreviewData() {
+    AppState.users = [{ id: 'u1', username: 'budi.smk', password: 'guru123', nama_guru: 'Budi Santoso, S.Pd.', nip: '198912312015011001', role: 'guru', mapel: 'Sejarah & TKJ', aktif: true }];
+    AppState.profile = { nama_guru: 'Budi Santoso, S.Pd.', nip_guru: '198912312015011001', nama_sekolah: 'SMK Nursyahdi NW Montong Mas', alamat_sekolah: 'Montong Mas, Lombok Timur', kab_kota: 'Lombok Timur', provinsi: 'NTB', nama_kepsek: 'Kepala Sekolah, M.Pd.', nip_kepsek: '197501012000031001', tahun_pelajaran: '2026/2027', mapel_diampu: 'Sejarah', kelas_fase: 'X / Fase E' };
+    AppState.documents = [{ id: 'd1', owner_id: 'u1', owner_name: 'Budi Santoso, S.Pd.', title: 'Contoh RPM Sejarah Fase E', doc_type_name: 'RPM 19 Komponen', category_name: 'Perangkat Ajar', html: '<h1>RENCANA PEMBELAJARAN MENDALAM</h1><p>Contoh data preview untuk pengujian editor.</p>', updated_at: new Date().toISOString() }];
+    AppState.references = [{ id: 'r1', type: 'cp', title: 'CP Dasar Kep. 046/H/KR/2025', decision_number: 'Kep. 046/H/KR/2025', year: '2025', subject: 'Umum SMK', phase: 'Fase E', content: 'Gunakan dokumen resmi CP mata pelajaran Anda.' }];
+    AppState.history = [{ id: 'h1', title: 'Contoh RPM Sejarah Fase E', model: 'gemini-3.5-flash-lite', status: 'Berhasil', timestamp: new Date().toISOString() }];
+  }
+
+  function toast(msg, type = 'info') {
+    const colors = { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-brand-900', warning: 'bg-amber-600' };
+    const el = document.createElement('div');
+    el.className = `${colors[type] || colors.info} text-white px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-lg`;
+    el.textContent = msg;
+    document.getElementById('toast-box').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  function openModal(title, bodyHTML, footerHTML = '') {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = bodyHTML;
+    document.getElementById('modal-footer').innerHTML = footerHTML;
+    document.getElementById('modal-overlay').classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+  }
+  function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+  function setLoginMode(mode) {
+    AppState.loginMode = mode;
+    document.getElementById('tab-login-guru').className = mode === 'guru' ? 'py-2 rounded-xl bg-white text-brand-600 shadow-sm transition' : 'py-2 rounded-xl text-slate-500 transition';
+    document.getElementById('tab-login-admin').className = mode === 'admin' ? 'py-2 rounded-xl bg-white text-brand-600 shadow-sm transition' : 'py-2 rounded-xl text-slate-500 transition';
+    document.getElementById('login-id-label').textContent = mode === 'admin' ? 'Email Admin (Supabase Auth)' : 'Username / NIP Guru';
+    document.getElementById('login-identifier').placeholder = mode === 'admin' ? 'admin@smk.sch.id' : 'Contoh: budi.smk';
+  }
+
+  function quickLogin(role) {
+    if (!IS_PREVIEW) return;
+    if (role === 'admin') AppState.currentUser = { id: 'admin', role: 'admin', name: 'Administrator SMK', username: 'admin@smk.sch.id' };
+    else AppState.currentUser = { id: 'u1', role: 'guru', name: 'Budi Santoso, S.Pd.', username: 'budi.smk' };
+    enterApp();
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const id = document.getElementById('login-identifier').value.trim();
+    const pw = document.getElementById('login-password').value;
+    const errEl = document.getElementById('login-error');
+    errEl.classList.add('hidden');
+
+    if (IS_PREVIEW) {
+      if (AppState.loginMode === 'admin' && id === 'admin@smk.sch.id' && pw === 'admin123') return quickLogin('admin');
+      const u = AppState.users.find(x => x.username === id && x.password === pw);
+      if (AppState.loginMode === 'guru' && u) return quickLogin('guru');
+      errEl.textContent = 'Preview Demo: Admin (admin@smk.sch.id / admin123) atau Guru (budi.smk / guru123).';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    if (!supabase) {
+      errEl.textContent = 'Konfigurasi SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    try {
+      if (AppState.loginMode === 'admin') {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: id, password: pw });
+        if (error) throw error;
+        AppState.currentUser = { id: data.user.id, role: 'admin', name: data.user.email, username: data.user.email };
+      } else {
+        const { data, error } = await supabase.from('users').select('*').eq('username', id).eq('password', pw).eq('aktif', true).maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('Username atau password guru salah / tidak aktif.');
+        AppState.currentUser = { id: data.id, role: 'guru', name: data.nama_guru, username: data.username };
+      }
+      await enterApp();
+    } catch (err) {
+      errEl.textContent = err.message || 'Gagal login.';
+      errEl.classList.remove('hidden');
+    }
+  }
+
+  async function handleLogout() {
+    if (!IS_PREVIEW && supabase && AppState.currentUser?.role === 'admin') {
+      await supabase.auth.signOut().catch(() => {});
+    }
+    AppState.currentUser = null;
+    document.getElementById('app-shell').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+  }
+
+  async function loadAllFromSupabase() {
+    if (IS_PREVIEW || !supabase) return;
+    try {
+      const [docs, refs, hist, prof, usrs] = await Promise.all([
+        supabase.from('documents').select('*').order('updated_at', { ascending: false }),
+        supabase.from('references').select('*').order('updated_at', { ascending: false }),
+        supabase.from('generation_history').select('*').order('timestamp', { ascending: false }),
+        supabase.from('school_profiles').select('*').limit(1).maybeSingle(),
+        supabase.from('users').select('*').order('created_at', { ascending: false })
+      ]);
+      AppState.documents = docs.data || [];
+      AppState.references = refs.data || [];
+      AppState.history = hist.data || [];
+      if (prof.data) AppState.profile = prof.data;
+      AppState.users = usrs.data || [];
+    } catch (err) { toast('Gagal memuat data Supabase: ' + err.message, 'error'); }
+  }
+
+  async function enterApp() {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+    document.getElementById('header-user-name').textContent = AppState.currentUser.name;
+    document.getElementById('header-user-role').textContent = AppState.currentUser.role;
+    document.getElementById('header-avatar').textContent = (AppState.currentUser.name || 'G')[0].toUpperCase();
+    document.getElementById('nav-admin-users').classList.toggle('hidden', AppState.currentUser.role !== 'admin');
+    document.getElementById('header-preview-badge').classList.toggle('hidden', !IS_PREVIEW);
+    if (!IS_PREVIEW) await loadAllFromSupabase();
+    switchView('dashboard', true);
+  }
+
+  // ===================== NAVIGASI & TOMBOL KEMBALI =====================
+  const viewHistory = [];
+
+  function switchView(id, fromBack = false) {
+    const active = document.querySelector('.view-section:not(.hidden)');
+    const currentId = active ? active.id.replace('view-', '') : null;
+
+    if (!fromBack && currentId && currentId !== id) {
+      viewHistory.push(currentId);
+      try { history.pushState({ view: id }, '', '#' + id); } catch {}
+    }
+
+    document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+    document.getElementById('view-' + id)?.classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === id));
+
+    const backBtn = document.getElementById('btn-header-back');
+    if (backBtn) backBtn.classList.toggle('hidden', id === 'dashboard');
+
+    if (id === 'dashboard') renderDashboard();
+    if (id === 'generator') renderGeneratorCatalog();
+    if (id === 'editor') renderPaperChrome();
+    if (id === 'references') renderReferences();
+    if (id === 'documents') renderDocuments();
+    if (id === 'history') renderHistory();
+    if (id === 'users') renderUsers();
+    if (id === 'profile') populateProfile();
+    if (id === 'settings') populateSettings();
+    if (id === 'assistant') renderChat();
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function goBackMenu() {
+    if (viewHistory.length > 0) {
+      switchView(viewHistory.pop(), true);
+    } else {
+      switchView('dashboard', true);
+    }
+  }
+
+  window.addEventListener('popstate', () => {
+    goBackMenu();
+  });
+
+  function handleGlobalSearch(q) {
+    if (!q.trim()) return;
+    switchView('documents');
+    renderDocuments(q.toLowerCase());
+  }
+
+  function renderDashboard() {
+    document.getElementById('dash-greeting').textContent = `Halo, ${AppState.currentUser?.name || 'Guru SMK'}!`;
+    document.getElementById('stat-docs').textContent = AppState.documents.length;
+    document.getElementById('stat-refs').textContent = AppState.references.length;
+    document.getElementById('stat-hist').textContent = AppState.history.length;
+    document.getElementById('bar-docs').style.width = Math.min(100, AppState.documents.length * 10 + 10) + '%';
+
+    document.getElementById('dash-popular-grid').innerHTML = CATEGORIES.map(c => `
+      <div onclick="openCat('${c.id}')" class="glass-card rounded-2xl p-3 cursor-pointer hover:-translate-y-1 transition">
+        <div class="h-20 rounded-xl bg-gradient-to-br ${c.color} flex items-center justify-center text-white mb-2.5">
+          <i data-lucide="${c.icon}" class="w-8 h-8"></i>
+        </div>
+        <div class="text-xs font-bold text-brand-900 truncate">${c.name}</div>
+        <div class="text-[11px] text-slate-400">${c.docs.length} jenis dokumen</div>
+      </div>
+    `).join('');
+
+    const rec = AppState.documents.slice(0, 3);
+    document.getElementById('dash-recent-docs').innerHTML = rec.length ? rec.map(d => `
+      <div onclick="openDoc('${d.id}')" class="glass-card rounded-2xl p-3.5 cursor-pointer hover:-translate-y-1 transition">
+        <div class="text-[10px] font-bold text-brand-600 uppercase">${d.doc_type_name || 'Dokumen'}</div>
+        <div class="text-sm font-bold text-brand-900 mt-1 line-clamp-1">${d.title}</div>
+        <div class="text-[11px] text-slate-400 mt-1">${new Date(d.updated_at).toLocaleDateString('id-ID')}</div>
+      </div>
+    `).join('') : '<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada dokumen. Mulai buat dengan Generator AI.</div>';
+
+    document.getElementById('dash-quick-list').innerHTML = CATEGORIES.flatMap(c => c.docs).slice(0, 4).map(d => `
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-brand-900 truncate">${d.name}</div>
+          <div class="text-[10px] text-slate-400 truncate">${d.desc}</div>
+        </div>
+        <button onclick="selectDocType('${d.id}')" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white text-[10px] font-bold flex-shrink-0">Buat</button>
+      </div>
+    `).join('');
+  }
+
+  function openCat(id) { AppState.activeCat = id; switchView('generator'); }
+
+  function renderGeneratorCatalog() {
+    document.getElementById('gen-cat-tabs').innerHTML = [{ id: 'all', name: 'Semua' }, ...CATEGORIES].map(c =>
+      `<button onclick="setGenCat('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${AppState.activeCat === c.id ? 'bg-brand-600 text-white' : 'bg-brand-50 text-slate-600'}">${c.name}</button>`
+    ).join('');
+    const q = (document.getElementById('gen-search').value || '').toLowerCase();
+    const list = CATEGORIES.flatMap(c => c.docs.map(d => ({ ...d, catId: c.id, catName: c.name })))
+      .filter(d => (AppState.activeCat === 'all' || d.catId === AppState.activeCat) && (!q || d.name.toLowerCase().includes(q)));
+    document.getElementById('gen-doc-grid').innerHTML = list.map(d => `
+      <div onclick="selectDocType('${d.id}')" class="glass-card rounded-2xl p-4 cursor-pointer hover:-translate-y-1 transition space-y-1.5">
+        <span class="text-[10px] font-bold uppercase text-brand-600">${d.catName}</span>
+        <div class="text-sm font-bold text-brand-900">${d.name}</div>
+        <p class="text-xs text-slate-500">${d.desc}</p>
+      </div>
+    `).join('');
+  }
+  function setGenCat(id) { AppState.activeCat = id; renderGeneratorCatalog(); }
+  function closeGeneratorWorkspace() {
+    document.getElementById('gen-workspace-panel').classList.add('hidden');
+    document.getElementById('gen-catalog-panel').classList.remove('hidden');
+  }
+  function selectDocType(id) {
+    const found = CATEGORIES.flatMap(c => c.docs.map(d => ({ ...d, catName: c.name }))).find(d => d.id === id);
+    if (!found) return;
+    AppState.selectedDoc = found;
+    document.getElementById('gen-catalog-panel').classList.add('hidden');
+    document.getElementById('gen-workspace-panel').classList.remove('hidden');
+    document.getElementById('gen-selected-cat').textContent = found.catName;
+    document.getElementById('gen-selected-title').textContent = found.name;
+    document.getElementById('gen-form-fields').innerHTML = `
+      <input name="mapel" value="${AppState.profile.mapel_diampu || ''}" required placeholder="Mata Pelajaran / Konsentrasi Keahlian" class="px-3.5 py-2.5 rounded-xl border border-brand-100 bg-white" />
+      <input name="kelas" value="${AppState.profile.kelas_fase || ''}" required placeholder="Kelas / Fase (mis. X / Fase E)" class="px-3.5 py-2.5 rounded-xl border border-brand-100 bg-white" />
+      <input name="materi" required placeholder="Topik / Materi Pokok / Unit Kompetensi" class="px-3.5 py-2.5 rounded-xl border border-brand-100 bg-white" />
+      <input name="alokasi" value="2 Pertemuan (4 × 45 menit)" placeholder="Alokasi Waktu / Jumlah Soal" class="px-3.5 py-2.5 rounded-xl border border-brand-100 bg-white" />
+      <textarea name="catatan" rows="2" placeholder="Catatan khusus / fokus proyek SMK (opsional)" class="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-brand-100 bg-white"></textarea>
+    `;
+  }
+
+  async function callGemini(prompt, useSearch = false) {
+    if (!AppState.apiKey) throw new Error('Gemini API Key belum diatur di menu Pengaturan AI.');
+    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 8192 } };
+    if (useSearch) body.tools = [{ google_search: {} }];
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${AppState.model}:generateContent?key=${encodeURIComponent(AppState.apiKey)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || 'Gagal menghubungi Gemini API');
+    return data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+  }
+
+  async function handleFormSubmit(e) {
+    e.preventDefault();
+    if (!AppState.selectedDoc) return;
+    const fd = Object.fromEntries(new FormData(e.target).entries());
+    const prog = document.getElementById('gen-progress-box');
+    const btn = document.getElementById('btn-generate-doc');
+    prog.classList.remove('hidden'); btn.disabled = true;
+    try {
+      const prompt = `Anda adalah Ahli Kurikulum SMK & Pembelajaran Mendalam 8-3-3-4 (Kep. 046/H/KR/2025 & Kep. 020/2026).
+Susun dokumen LENGKAP, operasional, dan siap cetak dalam format Markdown rapi dengan tabel:
+Jenis Dokumen: ${AppState.selectedDoc.name}
+Sekolah: ${AppState.profile.nama_sekolah || 'SMK'}
+Mata Pelajaran: ${fd.mapel}
+Kelas/Fase: ${fd.kelas}
+Materi/Topik: ${fd.materi}
+Alokasi Waktu: ${fd.alokasi}
+Catatan: ${fd.catatan || '-'}
+Terapkan 8 Dimensi Profil Lulusan (yang relevan), 3 Prinsip (Berkesadaran, Bermakna, Menggembirakan), 3M (Memahami, Mengaplikasi, Merefleksi), dan 4 Kerangka Pembelajaran secara konkret.`;
+      const md = await callGemini(prompt, document.getElementById('gen-use-search').checked);
+      const html = window.marked ? marked.parse(md) : `<pre>${md}</pre>`;
+      const docObj = {
+        owner_id: AppState.currentUser.id,
+        owner_name: AppState.currentUser.name,
+        title: `${AppState.selectedDoc.name} — ${fd.mapel} (${fd.materi})`,
+        doc_type_id: AppState.selectedDoc.id,
+        doc_type_name: AppState.selectedDoc.name,
+        category_name: AppState.selectedDoc.catName,
+        html, raw_markdown: md, form_data: fd, model_used: AppState.model,
+        updated_at: new Date().toISOString()
+      };
+      if (IS_PREVIEW) {
+        docObj.id = 'd_' + Date.now();
+        AppState.documents.unshift(docObj);
+        AppState.history.unshift({ id: 'h_' + Date.now(), title: docObj.title, model: AppState.model, status: 'Berhasil', timestamp: docObj.updated_at });
+      } else {
+        const { data, error } = await supabase.from('documents').insert(docObj).select().single();
+        if (error) throw error;
+        AppState.documents.unshift(data);
+        await supabase.from('generation_history').insert({ owner_id: AppState.currentUser.id, doc_id: data.id, title: data.title, model: AppState.model, status: 'Berhasil' });
+        docObj.id = data.id;
+      }
+      toast('Dokumen berhasil dibuat!', 'success');
+      openDoc(docObj.id);
+    } catch (err) { toast(err.message, 'error'); }
+    finally { prog.classList.add('hidden'); btn.disabled = false; }
+  }
+
+  function renderPaperChrome() {
+    const p = AppState.profile;
+    document.getElementById('paper-kop').innerHTML = `
+      ${p.logo_base64 ? `<img src="${p.logo_base64}" class="kop-logo"/>` : ''}
+      <div class="kop-text">
+        <div style="font-size:10pt;font-weight:700;text-transform:uppercase;">${p.kab_kota || 'DINAS PENDIDIKAN'}</div>
+        <div style="font-size:14pt;font-weight:800;text-transform:uppercase;">${p.nama_sekolah || 'SMK'}</div>
+        <div style="font-size:9.5pt;">${p.alamat_sekolah || ''} ${p.npsn ? '• NPSN: ' + p.npsn : ''}</div>
+      </div>`;
+    document.getElementById('paper-ttd').innerHTML = `
+      <div><div>Mengetahui,</div><div>Kepala ${p.nama_sekolah || 'SMK'}</div><div class="signature-space"></div><div style="font-weight:700;text-decoration:underline;">${p.nama_kepsek || '........................'}</div><div>NIP. ${p.nip_kepsek || '........................'}</div></div>
+      <div><div>${p.kab_kota || '............'}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</div><div>Guru Mata Pelajaran</div><div class="signature-space"></div><div style="font-weight:700;text-decoration:underline;">${p.nama_guru || AppState.currentUser?.name || '........................'}</div><div>NIP. ${p.nip_guru || '........................'}</div></div>`;
+    applyPaperSettings();
+  }
+  function applyPaperSettings() {
+    const s = document.getElementById('paper-sheet');
+    s.className = `paper-sheet size-${document.getElementById('page-size').value} orient-${document.getElementById('page-orient').value}`;
+    document.getElementById('paper-kop').style.display = document.getElementById('toggle-kop').checked ? 'flex' : 'none';
+    document.getElementById('paper-ttd').style.display = document.getElementById('toggle-ttd').checked ? 'grid' : 'none';
+  }
+  function openDoc(id) {
+    const d = AppState.documents.find(x => x.id === id);
+    if (!d) return;
+    AppState.activeDocId = d.id;
+    document.getElementById('editor-doc-title').value = d.title;
+    document.getElementById('editor-body').innerHTML = d.html || '';
+    switchView('editor');
+  }
+  function createBlankDocument() {
+    AppState.activeDocId = null;
+    document.getElementById('editor-doc-title').value = 'Dokumen Baru';
+    document.getElementById('editor-body').innerHTML = '<h1>JUDUL DOKUMEN</h1><p>Tulis isi dokumen Anda...</p>';
+    switchView('editor');
+  }
+  async function saveCurrentDocument() {
+    const title = document.getElementById('editor-doc-title').value.trim() || 'Tanpa Judul';
+    const html = document.getElementById('editor-body').innerHTML;
+    try {
+      if (IS_PREVIEW) {
+        const idx = AppState.documents.findIndex(x => x.id === AppState.activeDocId);
+        if (idx >= 0) { AppState.documents[idx].title = title; AppState.documents[idx].html = html; }
+        else { const id = 'd_' + Date.now(); AppState.activeDocId = id; AppState.documents.unshift({ id, title, html, updated_at: new Date().toISOString() }); }
+      } else if (AppState.activeDocId) {
+        await supabase.from('documents').update({ title, html, updated_at: new Date().toISOString() }).eq('id', AppState.activeDocId);
+        await loadAllFromSupabase();
+      } else {
+        const { data } = await supabase.from('documents').insert({ owner_id: AppState.currentUser.id, owner_name: AppState.currentUser.name, title, html }).select().single();
+        AppState.activeDocId = data.id;
+        AppState.documents.unshift(data);
+      }
+      toast('Dokumen tersimpan!', 'success');
+    } catch (err) { toast(err.message, 'error'); }
+  }
+  async function runAIEvaluation() {
+    const panel = document.getElementById('eval-panel');
+    const out = document.getElementById('eval-content');
+    panel.classList.remove('hidden'); out.innerHTML = 'Mengaudit 10 kriteria 8-3-3-4...';
+    try {
+      const txt = await callGemini(`Audit dokumen berikut berdasarkan 10 kriteria Pembelajaran Mendalam 8-3-3-4 & CP resmi. Berikan skor /100, kelebihan, dan saran perbaikan konkret:\n${document.getElementById('editor-body').innerText.slice(0, 12000)}`);
+      out.innerHTML = window.marked ? marked.parse(txt) : txt;
+    } catch (err) { out.innerHTML = `<span class="text-rose-600">${err.message}</span>`; }
+  }
+  function printDocument() { renderPaperChrome(); window.print(); }
+  function exportPDF() {
+    renderPaperChrome();
+    html2pdf().from(document.getElementById('paper-sheet')).save((document.getElementById('editor-doc-title').value || 'dokumen') + '.pdf');
+  }
+  function exportDOCX() {
+    const html = `<html><head><meta charset="utf-8"></head><body>${document.getElementById('paper-sheet').innerHTML}</body></html>`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' }));
+    a.download = (document.getElementById('editor-doc-title').value || 'dokumen') + '.doc';
+    a.click();
+  }
+  function exportHTML() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([document.getElementById('paper-sheet').outerHTML], { type: 'text/html' }));
+    a.download = (document.getElementById('editor-doc-title').value || 'dokumen') + '.html';
+    a.click();
+  }
+
+  function renderDocuments(filter = '') {
+    const list = AppState.documents.filter(d => !filter || (d.title || '').toLowerCase().includes(filter));
+    document.getElementById('documents-list').innerHTML = list.length ? list.map(d => `
+      <div class="glass-card rounded-2xl p-4 space-y-2">
+        <div class="text-[10px] font-bold uppercase text-brand-600">${d.doc_type_name || 'Dokumen'}</div>
+        <div class="text-sm font-bold text-brand-900 line-clamp-2">${d.title}</div>
+        <div class="flex gap-2 pt-2 border-t border-brand-100">
+          <button onclick="openDoc('${d.id}')" class="px-3 py-1 rounded-lg bg-brand-600 text-white text-xs font-bold">Edit</button>
+          <button onclick="deleteDoc('${d.id}')" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold ml-auto">Hapus</button>
+        </div>
+      </div>
+    `).join('') : '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-xs text-slate-400">Belum ada dokumen tersimpan.</div>';
+  }
+  async function deleteDoc(id) {
+    if (IS_PREVIEW) AppState.documents = AppState.documents.filter(d => d.id !== id);
+    else { await supabase.from('documents').delete().eq('id', id); AppState.documents = AppState.documents.filter(d => d.id !== id); }
+    renderDocuments(); toast('Dokumen dihapus.', 'info');
+  }
+
+  function renderReferences() {
+    document.getElementById('ref-list').innerHTML = AppState.references.length ? AppState.references.map(r => `
+      <div class="glass-card rounded-2xl p-4 space-y-1.5">
+        <div class="font-bold text-sm text-brand-900">${r.title}</div>
+        <div class="text-[11px] text-brand-600 font-semibold">${r.decision_number || ''} • ${r.subject || ''} ${r.phase || ''}</div>
+        <p class="text-xs text-slate-500 line-clamp-3">${r.content}</p>
+        <button onclick="deleteRef('${r.id}')" class="text-[11px] text-rose-500 font-semibold pt-1">Hapus</button>
+      </div>
+    `).join('') : '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-xs text-slate-400">Belum ada referensi CP.</div>';
+  }
+  function openUploadRefModal() {
+    openModal('Tambah Referensi CP Resmi', `
+      <div class="space-y-3 text-xs">
+        <input id="ref-title" placeholder="Judul Referensi (mis. CP Sejarah Fase E)" class="w-full px-3 py-2 rounded-xl border border-brand-100" />
+        <input id="ref-dec" value="Kep. 046/H/KR/2025" placeholder="Nomor Keputusan" class="w-full px-3 py-2 rounded-xl border border-brand-100" />
+        <input type="file" accept=".pdf,.txt" onchange="readRefPDF(event)" class="text-xs" />
+        <textarea id="ref-content" rows="5" placeholder="Isi teks CP resmi..." class="w-full px-3 py-2 rounded-xl border border-brand-100"></textarea>
+      </div>`, `<button onclick="saveRef()" class="px-4 py-2 rounded-xl hero-gradient text-white text-xs font-bold">Simpan</button>`);
+  }
+  async function readRefPDF(e) {
+    const f = e.target.files?.[0]; if (!f) return;
+    if (f.name.endsWith('.pdf') && window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+      let t = '';
+      for (let i = 1; i <= pdf.numPages; i++) { const c = await (await pdf.getPage(i)).getTextContent(); t += c.items.map(x => x.str).join(' ') + '\n'; }
+      document.getElementById('ref-content').value = t.trim();
+    } else document.getElementById('ref-content').value = await f.text();
+  }
+  async function saveRef() {
+    const obj = { owner_id: AppState.currentUser.id, type: 'cp', title: document.getElementById('ref-title').value.trim(), decision_number: document.getElementById('ref-dec').value.trim(), content: document.getElementById('ref-content').value.trim() };
+    if (!obj.title || !obj.content) return toast('Judul dan isi wajib diisi', 'warning');
+    if (IS_PREVIEW) { obj.id = 'r_' + Date.now(); AppState.references.unshift(obj); }
+    else { const { data } = await supabase.from('references').insert(obj).select().single(); AppState.references.unshift(data); }
+    closeModal(); renderReferences(); toast('Referensi disimpan!', 'success');
+  }
+  async function deleteRef(id) {
+    if (!IS_PREVIEW) await supabase.from('references').delete().eq('id', id);
+    AppState.references = AppState.references.filter(r => r.id !== id);
+    renderReferences();
+  }
+
+  function renderHistory() {
+    document.getElementById('history-list').innerHTML = AppState.history.length ? AppState.history.map(h => `
+      <div class="p-3.5 flex justify-between items-center text-xs">
+        <div><div class="font-bold text-brand-900">${h.title}</div><div class="text-slate-400">${h.model || '-'} • ${new Date(h.timestamp).toLocaleString('id-ID')}</div></div>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">${h.status || 'OK'}</span>
+      </div>
+    `).join('') : '<div class="p-6 text-center text-xs text-slate-400">Belum ada riwayat.</div>';
+  }
+  async function confirmClearHistory() {
+    if (!IS_PREVIEW) await supabase.from('generation_history').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    AppState.history = []; renderHistory(); toast('Riwayat dibersihkan.', 'info');
+  }
+
+  function renderUsers() {
+    document.getElementById('users-list').innerHTML = `<table class="w-full text-xs text-left">
+      <thead class="bg-brand-50 text-brand-900"><tr><th class="p-3">Nama Guru</th><th class="p-3">Username</th><th class="p-3">Mapel</th><th class="p-3">Aksi</th></tr></thead>
+      <tbody>${AppState.users.map(u => `<tr class="border-t border-brand-100"><td class="p-3 font-bold">${u.nama_guru}</td><td class="p-3">${u.username}</td><td class="p-3">${u.mapel || '-'}</td><td class="p-3"><button onclick="deleteUser('${u.id}')" class="text-rose-500 font-bold">Hapus</button></td></tr>`).join('')}</tbody>
+    </table>`;
+  }
+  function openTeacherModal() {
+    openModal('Tambah Akun Guru', `
+      <div class="space-y-2.5 text-xs">
+        <input id="u-nama" placeholder="Nama Guru & Gelar" class="w-full px-3 py-2 rounded-xl border border-brand-100" />
+        <input id="u-user" placeholder="Username / NIP" class="w-full px-3 py-2 rounded-xl border border-brand-100" />
+        <input id="u-pass" placeholder="Password" class="w-full px-3 py-2 rounded-xl border border-brand-100" />
+        <input id="u-mapel" placeholder="Mata Pelajaran" class="w-full px-3 py-2 rounded-xl border border-brand-100" />
+      </div>`, `<button onclick="saveUser()" class="px-4 py-2 rounded-xl hero-gradient text-white text-xs font-bold">Simpan Akun</button>`);
+  }
+  async function saveUser() {
+    const obj = { nama_guru: document.getElementById('u-nama').value.trim(), username: document.getElementById('u-user').value.trim(), password: document.getElementById('u-pass').value, mapel: document.getElementById('u-mapel').value.trim(), role: 'guru', aktif: true };
+    if (!obj.nama_guru || !obj.username || !obj.password) return toast('Lengkapi semua field!', 'warning');
+    if (IS_PREVIEW) { obj.id = 'u_' + Date.now(); AppState.users.push(obj); }
+    else { const { data, error } = await supabase.from('users').insert(obj).select().single(); if (error) return toast(error.message, 'error'); AppState.users.unshift(data); }
+    closeModal(); renderUsers(); toast('Akun guru ditambahkan!', 'success');
+  }
+  async function deleteUser(id) {
+    if (!IS_PREVIEW) await supabase.from('users').delete().eq('id', id);
+    AppState.users = AppState.users.filter(u => u.id !== id);
+    renderUsers();
+  }
+
+  function populateProfile() {
+    const f = document.getElementById('profile-form');
+    for (const [k, v] of Object.entries(AppState.profile)) { const el = f.querySelector(`[name="${k}"]`); if (el) el.value = v || ''; }
+    document.getElementById('logo-preview').innerHTML = AppState.profile.logo_base64 ? `<img src="${AppState.profile.logo_base64}" class="h-12 w-12 object-contain rounded-lg border"/>` : '';
+  }
+  function handleLogoUpload(e) {
+    const f = e.target.files?.[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => { AppState.profile.logo_base64 = r.result; populateProfile(); }; r.readAsDataURL(f);
+  }
+  async function saveTeacherProfile(e) {
+    e.preventDefault();
+    Object.assign(AppState.profile, Object.fromEntries(new FormData(e.target).entries()));
+    if (!IS_PREVIEW) await supabase.from('school_profiles').upsert({ id: 'main_smk', ...AppState.profile, updated_at: new Date().toISOString() });
+    toast('Profil sekolah disimpan!', 'success');
+  }
+
+  function populateSettings() {
+    document.getElementById('settings-api-key').value = AppState.apiKey;
+    document.getElementById('settings-model').value = AppState.model;
+  }
+  function saveApiKeyFromSettings() {
+    AppState.apiKey = document.getElementById('settings-api-key').value.trim();
+    localStorage.setItem('smk_ai_gemini_key', AppState.apiKey);
+    toast('API Key disimpan!', 'success');
+  }
+  function deleteApiKey() { AppState.apiKey = ''; localStorage.removeItem('smk_ai_gemini_key'); populateSettings(); toast('API Key dihapus.', 'info'); }
+  function saveModelSetting() { AppState.model = document.getElementById('settings-model').value; localStorage.setItem('smk_ai_gemini_model', AppState.model); }
+  async function testGeminiConnection() {
+    const st = document.getElementById('api-test-status');
+    saveApiKeyFromSettings(); st.textContent = 'Menguji koneksi...';
+    try { await callGemini('Balas: OK'); st.className = 'text-xs font-bold text-emerald-600'; st.textContent = 'Terhubung ke Gemini API!'; }
+    catch (err) { st.className = 'text-xs font-bold text-rose-600'; st.textContent = 'Gagal: ' + err.message; }
+  }
+  function exportBackupJSON() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ profile: AppState.profile, documents: AppState.documents, references: AppState.references }, null, 2)], { type: 'application/json' }));
+    a.download = 'backup-ai-guru-smk.json'; a.click();
+  }
+
+  function renderChat() {
+    document.getElementById('chat-messages').innerHTML = AppState.chat.length ? AppState.chat.map(m =>
+      `<div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] px-4 py-2.5 rounded-2xl ${m.role === 'user' ? 'hero-gradient text-white' : 'bg-white border border-brand-100 text-slate-800'}">${m.role === 'user' ? m.text : (window.marked ? marked.parse(m.text) : m.text)}</div></div>`
+    ).join('') : '<div class="text-center text-xs text-slate-400 py-8">Mulai diskusi seputar Kurikulum SMK & Pembelajaran Mendalam 8-3-3-4.</div>';
+  }
+  async function sendChatMessage(e) {
+    e.preventDefault();
+    const inp = document.getElementById('chat-input');
+    const q = inp.value.trim(); if (!q) return;
+    AppState.chat.push({ role: 'user', text: q }); inp.value = ''; renderChat();
+    try { const ans = await callGemini(`Anda konsultan kurikulum SMK 8-3-3-4. Jawab singkat dan jelas:\n${q}`); AppState.chat.push({ role: 'assistant', text: ans }); }
+    catch (err) { AppState.chat.push({ role: 'assistant', text: 'Error: ' + err.message }); }
+    renderChat();
+  }
+  function clearChatHistory() { AppState.chat = []; renderChat(); }
+
+  // Expose handlers to window for inline onclick attributes
+  Object.assign(window, {
+    goBackMenu, setLoginMode, quickLogin, handleLogin, handleLogout, switchView, handleGlobalSearch,
+    openCat, setGenCat, closeGeneratorWorkspace, selectDocType, renderGeneratorCatalog, handleFormSubmit,
+    renderPaperChrome, applyPaperSettings, openDoc, createBlankDocument, saveCurrentDocument, runAIEvaluation,
+    printDocument, exportPDF, exportDOCX, exportHTML, deleteDoc,
+    openUploadRefModal, readRefPDF, saveRef, deleteRef,
+    confirmClearHistory, openTeacherModal, saveUser, deleteUser,
+    handleLogoUpload, saveTeacherProfile, saveApiKeyFromSettings, deleteApiKey, saveModelSetting, testGeminiConnection, exportBackupJSON,
+    sendChatMessage, clearChatHistory, closeModal
+  });
+
+  // Init
+  (async function init() {
+    if (IS_PREVIEW) {
+      seedPreviewData();
+      document.getElementById('login-preview-banner').classList.remove('hidden');
+    } else if (supabase) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        AppState.currentUser = { id: session.user.id, role: 'admin', name: session.user.email, username: session.user.email };
+        await enterApp();
+      }
+    }
+    if (window.lucide) lucide.createIcons();
+  })();
+</script>
+</body>
+</html>
